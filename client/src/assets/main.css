@@ -1,0 +1,5 @@
+@import 'tailwindcss' important;
+
+body {
+  background: #f5f7fa;
+}
