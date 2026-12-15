@@ -14,6 +14,14 @@ const ORDER: Record<string, Prisma.InternshipOrderByWithRelationInput[]> = {
   salary: [{ salary: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
 };
 
+
+/** The internship closes at the end of the chosen day (server time) */
+const endOfDay = (value: string) => {
+  const date = new Date(value);
+  date.setHours(23, 59, 59, 999);
+  return date;
+};
+
 @Injectable()
 export class InternshipsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -77,7 +85,7 @@ export class InternshipsService {
   async create(user: AuthUser, dto: CreateInternshipDto) {
     const company = await this.prisma.company.findUnique({ where: { ownerId: user.id } });
     if (!company) throw new ForbiddenException('Only employers with a company can publish internships');
-    const deadline = new Date(dto.deadline);
+    const deadline = endOfDay(dto.deadline);
     if (deadline.getTime() < Date.now()) throw new BadRequestException('Deadline must be in the future');
     const row = await this.prisma.internship.create({
       data: {
@@ -97,7 +105,7 @@ export class InternshipsService {
     const paid = dto.paid ?? existing.paid;
     const salary = dto.salary !== undefined ? dto.salary : existing.salary;
     if (paid && !salary) throw new BadRequestException('Salary is required for paid internships');
-    if (dto.deadline && new Date(dto.deadline).getTime() < Date.now()) {
+    if (dto.deadline && endOfDay(dto.deadline).getTime() < Date.now()) {
       throw new BadRequestException('Deadline must be in the future');
     }
     const { requirements, deadline, ...fields } = dto;
@@ -106,7 +114,7 @@ export class InternshipsService {
       data: {
         ...fields,
         ...(requirements ? { requirements: joinList(requirements, '\n') } : {}),
-        ...(deadline ? { deadline: new Date(deadline) } : {}),
+        ...(deadline ? { deadline: endOfDay(deadline) } : {}),
         paid,
         salary: paid ? salary : null,
       },

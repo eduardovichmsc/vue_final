@@ -1,7 +1,7 @@
 import type { Prisma } from '../generated/prisma/client.js';
 import type { AuthUser } from '../auth/auth-user.js';
 import { splitList } from '../common/list.js';
-import { CLOSING_SOON_DAYS } from '../common/constants.js';
+import { CLOSING_SOON_DAYS, FORMAT_LABELS, INTERNSHIP_STATUS_LABELS } from '../common/constants.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -25,6 +25,10 @@ export const isExpired = (deadline: Date) => deadline.getTime() < Date.now();
 /** Whole days until the deadline by the server clock; 0 once it has passed */
 export const daysLeft = (deadline: Date) => Math.max(0, Math.floor((deadline.getTime() - Date.now()) / DAY_MS));
 
+/** "150 000 ₸ / month" or "Unpaid" */
+export const salaryText = (paid: boolean, salary: number | null) =>
+  paid && salary ? `${salary.toLocaleString('ru-RU')} ₸ / month` : 'Unpaid';
+
 export function toInternshipDto(internship: InternshipWithRelations, viewer?: AuthUser) {
   const { _count, applications, favorites, requirements, companyId: _companyId, company, ...rest } = internship;
   const { owner, ownerId, ...companyFields } = company;
@@ -35,6 +39,10 @@ export function toInternshipDto(internship: InternshipWithRelations, viewer?: Au
     company: { ...companyFields, logoUrl: owner.avatarUrl },
     requirements: splitList(requirements, '\n'),
     isExpired: expired,
+    status: expired ? 'CLOSED' : 'OPEN',
+    statusLabel: INTERNSHIP_STATUS_LABELS[expired ? 'CLOSED' : 'OPEN'],
+    formatLabel: FORMAT_LABELS[internship.format] ?? internship.format,
+    salaryText: salaryText(internship.paid, internship.salary),
     daysLeft: left,
     closingSoon: !expired && left <= CLOSING_SOON_DAYS,
     applicationsCount: _count.applications,

@@ -1,18 +1,24 @@
 import { Type } from 'class-transformer';
 import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { CITIES, FIELDS, FORMATS, SORTS } from '../../common/constants.js';
-import { ToBoolean } from '../../common/transforms.js';
+import { EmptyToUndefined, ToBoolean } from '../../common/transforms.js';
+
+/** Empty values (the client sends its whole filter form) mean "no filter" */
 
 export class QueryInternshipsDto {
+  @EmptyToUndefined()
   @IsOptional() @IsString() @MaxLength(100)
   search?: string;
 
+  @EmptyToUndefined()
   @IsOptional() @IsIn(CITIES)
   city?: string;
 
+  @EmptyToUndefined()
   @IsOptional() @IsIn(FORMATS)
   format?: string;
 
+  @EmptyToUndefined()
   @IsOptional() @IsIn(FIELDS)
   field?: string;
 

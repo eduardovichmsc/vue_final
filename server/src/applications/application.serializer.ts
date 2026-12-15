@@ -2,6 +2,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import type { AuthUser } from '../auth/auth-user.js';
 import { internshipInclude, toInternshipDto } from '../internships/internship.serializer.js';
 import { toUserDto, USER_INCLUDE } from '../users/user.serializer.js';
+import { STATUS_LABELS } from '../common/constants.js';
 
 export function applicationInclude(viewer: AuthUser) {
   return {
@@ -17,6 +18,7 @@ export function toApplicationDto(app: ApplicationWithRelations, viewer: AuthUser
   const base = {
     id: app.id,
     status: app.status,
+    statusLabel: STATUS_LABELS[app.status] ?? app.status,
     message: app.message,
     response: app.response,
     decidedAt: app.decidedAt,

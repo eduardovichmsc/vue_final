@@ -59,7 +59,7 @@ export class ApplicationsService {
   }
 
   async forInternship(user: AuthUser, internshipId: number, status?: ApplicationStatus) {
-    await this.internships.assertOwner(user, internshipId);
+    const internship = await this.internships.assertOwner(user, internshipId);
     const where = { internshipId };
     const [apps, counts] = await Promise.all([
       this.prisma.application.findMany({
@@ -69,7 +69,11 @@ export class ApplicationsService {
       }),
       this.counts(where),
     ]);
-    return { items: apps.map((a) => toApplicationDto(a, user)), counts };
+    return {
+      internship: { id: internship.id, title: internship.title },
+      items: apps.map((a) => toApplicationDto(a, user)),
+      counts,
+    };
   }
 
   async setStatus(user: AuthUser, id: number, status: string, response?: string) {

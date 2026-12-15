@@ -16,15 +16,16 @@ export class AdminController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get('users')
-  @ApiOperation({ summary: 'Users with activity counters; filter by role, search by name or email, paginated (admin)' })
+  @ApiOperation({ summary: 'Users with activity counters; filter by role, search by name or email, paginated (admin). A page past the end returns the last page.' })
   async users(@Query() query: QueryUsersDto) {
     const search = query.search?.trim();
     const base: Prisma.UserWhereInput = search
       ? { OR: [{ fullName: { contains: search } }, { email: { contains: search.toLowerCase() } }] }
       : {};
     const where: Prisma.UserWhereInput = { ...base, ...(query.role ? { role: query.role } : {}) };
-    const [total, users, groups] = await this.prisma.$transaction([
-      this.prisma.user.count({ where }),
+    const total = await this.prisma.user.count({ where });
+    const page = Math.min(query.page, Math.max(1, Math.ceil(total / query.limit)));
+    const [users, groups] = await this.prisma.$transaction([
       this.prisma.user.findMany({
         where,
         include: {
@@ -33,7 +34,7 @@ export class AdminController {
           _count: { select: { applications: true } },
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (query.page - 1) * query.limit,
+        skip: (page - 1) * query.limit,
         take: query.limit,
       }),
       this.prisma.user.groupBy({ by: ['role'], where: base, _count: { _all: true }, orderBy: { role: 'asc' } }),
@@ -51,7 +52,7 @@ export class AdminController {
         applicationsCount: u._count.applications,
       })),
       total,
-      page: query.page,
+      page,
       limit: query.limit,
       counts,
     };
