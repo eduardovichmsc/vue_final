@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// role: STUDENT | EMPLOYER | ADMIN (validated in the app, see src/common/constants.ts)
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  passwordHash   String
+  role           String
+  fullName       String
+  avatarUrl      String?
+  createdAt      DateTime        @default(now())
+  studentProfile StudentProfile?
+  company        Company?
+  applications   Application[]
+  favorites      Favorite[]
+  notifications  Notification[]
+}
+
+model StudentProfile {
+  id         Int     @id @default(autoincrement())
+  userId     Int     @unique
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  university String
+  course     Int
+  specialty  String
+  skills     String  @default("") // comma-separated
+  about      String  @default("")
+  phone      String?
+  githubUrl  String?
+}
+
+model Company {
+  id          Int          @id @default(autoincrement())
+  ownerId     Int          @unique
+  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  description String       @default("")
+  website     String?
+  city        String
+  industry    String
+  internships Internship[]
+}
+
+// format: ONSITE | REMOTE | HYBRID
+model Internship {
+  id           Int           @id @default(autoincrement())
+  title        String
+  description  String
+  requirements String        // one per line
+  city         String
+  format       String
+  field        String
+  paid         Boolean       @default(false)
+  salary       Int?
+  deadline     DateTime
+  createdAt    DateTime      @default(now())
+  companyId    Int
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications Application[]
+  favorites    Favorite[]
+}
+
+// status: PENDING | ACCEPTED | REJECTED
+model Application {
+  id           Int        @id @default(autoincrement())
+  internshipId Int
+  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  studentId    Int
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  message      String
+  status       String     @default("PENDING")
+  response     String?
+  decidedAt    DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@unique([internshipId, studentId])
+}
+
+model Favorite {
+  studentId    Int
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  internshipId Int
+  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+
+  @@id([studentId, internshipId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

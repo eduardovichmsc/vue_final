@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-journal
+server/src/generated/
+server/test/tmp/
+.superpowers/
+.claude/
+.docs/
+docs/
+*.tsbuildinfo
