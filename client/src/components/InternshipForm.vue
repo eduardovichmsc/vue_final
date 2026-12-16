@@ -87,17 +87,7 @@ const rules = {
 const disabledDate = (current) => current && current.isBefore(dayjs(), 'day')
 
 function onFinish() {
-  emit('submit', {
-    title: form.title.trim(),
-    description: form.description.trim(),
-    requirements: form.requirements,
-    city: form.city,
-    format: form.format,
-    field: form.field,
-    paid: form.paid,
-    salary: form.paid ? form.salary : null,
-    deadline: form.deadline.endOf('day').toISOString(),
-  })
+  emit('submit', { ...form })
 }
 </script>
 

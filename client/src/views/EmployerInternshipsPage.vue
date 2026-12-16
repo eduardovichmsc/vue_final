@@ -90,7 +90,7 @@ async function remove(id) {
               dayjs(record.deadline).format('D MMM YYYY')
             }}</template>
             <template v-else-if="column.key === 'status'">
-              <StatusTag :status="record.isExpired ? 'CLOSED' : 'OPEN'" />
+              <StatusTag :status="record.status" :label="record.statusLabel" />
             </template>
             <template v-else-if="column.key === 'applicants'">
               <a-badge

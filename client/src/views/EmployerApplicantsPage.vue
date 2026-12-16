@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useApplicationsStore } from '../store/applications.js'
-import { useInternshipsStore } from '../store/internships.js'
 import { useRequest } from '../composables/useRequest.js'
 import { useOptions } from '../composables/useOptions.js'
 import PageHeader from '../components/PageHeader.vue'
@@ -14,34 +13,29 @@ import DecisionModal from '../components/DecisionModal.vue'
 const route = useRoute()
 const router = useRouter()
 const applications = useApplicationsStore()
-const internships = useInternshipsStore()
 const { STATUSES } = useOptions()
 const statusFilter = ref('ALL')
 
-const page = useRequest(async (id) => {
+const { data, loading, error, execute } = useRequest(async () => {
   try {
-    const [, list] = await Promise.all([
-      internships.fetchOne(id),
-      applications.fetchForInternship(id, statusFilter.value),
-    ])
-    return list
+    return await applications.fetchForInternship(route.params.id, statusFilter.value)
   } catch (e) {
     if (e.status === 403) router.replace({ name: 'forbidden' })
     throw e
   }
 })
-const list = useRequest(() => applications.fetchForInternship(route.params.id, statusFilter.value))
 
 watch(
   () => route.params.id,
-  (id) => {
-    if (!id || route.name !== 'employer-applicants') return
-    statusFilter.value = 'ALL'
-    page.execute(id)
+  () => (statusFilter.value = 'ALL'),
+)
+watch(
+  [() => route.params.id, statusFilter],
+  ([id]) => {
+    if (id && route.name === 'employer-applicants') execute()
   },
   { immediate: true },
 )
-watch(statusFilter, () => list.execute())
 
 const counts = computed(() => applications.forInternshipCounts)
 const filterOptions = computed(() => [
@@ -66,13 +60,13 @@ function onDecided(updated) {
       ? 'Candidate accepted, the student is notified'
       : 'Candidate rejected, the student is notified',
   )
-  list.execute()
+  execute()
 }
 </script>
 
 <template>
   <div>
-    <PageHeader title="Applicants" :subtitle="internships.current ? internships.current.title : ''">
+    <PageHeader title="Applicants" :subtitle="data?.internship.title ?? ''">
       <template #extra>
         <a-button @click="router.push({ name: 'employer-internships' })"
           ><ArrowLeftOutlined /> Back</a-button
@@ -81,16 +75,16 @@ function onDecided(updated) {
     </PageHeader>
 
     <DataState
-      :loading="page.loading.value"
-      :error="page.error.value || list.error.value"
+      :loading="loading && !data"
+      :error="error"
       :empty="counts.ALL === 0"
       empty-title="No applications yet"
       empty-description="Students who apply will appear here."
-      @retry="page.execute(route.params.id)"
+      @retry="execute"
     >
       <a-segmented v-model:value="statusFilter" :options="filterOptions" class="mb-4" />
 
-      <a-spin :spinning="list.loading.value">
+      <a-spin :spinning="loading">
         <div class="flex flex-col gap-3">
           <ApplicationRow
             v-for="application in applications.forInternship"

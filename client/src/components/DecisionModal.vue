@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useApplicationsStore } from '../store/applications.js'
 import { useRequest } from '../composables/useRequest.js'
+import { useOptions } from '../composables/useOptions.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -14,28 +15,7 @@ const applications = useApplicationsStore()
 const response = ref('')
 const isAccept = computed(() => props.status === 'ACCEPTED')
 
-const TEMPLATES = {
-  ACCEPTED: [
-    {
-      label: 'Invite to interview',
-      text: 'Congratulations! We would like to invite you to an interview on [date] at [time], [address]. Please confirm by replying to [email].',
-    },
-    {
-      label: 'Offer',
-      text: 'Congratulations, you are accepted! The internship starts on [date]. We will send the details to your email.',
-    },
-  ],
-  REJECTED: [
-    {
-      label: 'Polite rejection',
-      text: 'Thank you for your interest! This time we chose another candidate. We encourage you to apply again next season.',
-    },
-    {
-      label: 'Need more skills',
-      text: 'Thank you for applying! For this role we need more practice with [skill]. Come back after a couple of pet projects.',
-    },
-  ],
-}
+const { RESPONSE_TEMPLATES } = useOptions()
 
 const { loading, error, execute } = useRequest(() =>
   applications.setStatus(props.application.id, props.status, response.value),
@@ -79,7 +59,7 @@ async function submit() {
     <div class="mb-2 flex flex-wrap items-center gap-2">
       <span class="text-xs text-gray-500">Templates:</span>
       <a-button
-        v-for="t in TEMPLATES[status]"
+        v-for="t in RESPONSE_TEMPLATES[status]"
         :key="t.label"
         size="small"
         @click="response = t.text"

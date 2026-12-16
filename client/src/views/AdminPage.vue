@@ -36,11 +36,20 @@ const roleOptions = computed(() =>
     label: `${label} (${users.data.value?.counts[value] ?? 0})`,
   })),
 )
+async function loadUsers() {
+  const res = await users.execute()
+  if (res) userPage.page.value = res.page
+}
+
+function onUsersTableChange(pagination) {
+  userPage.onChange(pagination.current, pagination.pageSize)
+  loadUsers()
+}
+
 watch([roleFilter, debouncedSearch], () => {
-  if (userPage.page.value !== 1) userPage.onChange(1)
-  else users.execute()
+  userPage.page.value = 1
+  loadUsers()
 })
-watch([userPage.page, userPage.limit], () => users.execute())
 const ROLE_COLORS = { STUDENT: 'blue', EMPLOYER: 'purple', ADMIN: 'gold' }
 const userColumns = [
   { title: 'Name', key: 'name' },
@@ -54,9 +63,7 @@ async function removeUser(user) {
   try {
     await deleteUser(user.id)
     message.success(`${user.fullName} deleted`)
-    const res = await users.execute()
-    if (res && res.items.length === 0 && userPage.page.value > 1)
-      userPage.onChange(userPage.page.value - 1)
+    loadUsers()
     internships.execute()
   } catch (e) {
     message.error(e.message)
@@ -86,7 +93,7 @@ async function removeInternship(item) {
 watch([page, limit], () => internships.execute())
 
 onMounted(() => {
-  users.execute()
+  loadUsers()
   internships.execute()
 })
 </script>
@@ -122,7 +129,7 @@ onMounted(() => {
                 pageSize: userPage.limit.value,
                 total: users.data.value?.total ?? 0,
               }"
-              @change="(p) => userPage.onChange(p.current, p.pageSize)"
+              @change="onUsersTableChange"
             >
               <template #bodyCell="{ column, record }">
                 <div v-if="column.key === 'name'" class="flex items-center gap-3">
@@ -202,7 +209,7 @@ onMounted(() => {
                   </router-link>
                 </template>
                 <template v-else-if="column.key === 'status'">
-                  <StatusTag :status="record.isExpired ? 'CLOSED' : 'OPEN'" />
+                  <StatusTag :status="record.status" :label="record.statusLabel" />
                 </template>
                 <template v-else-if="column.key === 'applicants'">{{
                   record.applicationsCount
