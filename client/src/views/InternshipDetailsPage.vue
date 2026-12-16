@@ -6,7 +6,6 @@ import { message } from 'ant-design-vue'
 import { useInternshipsStore } from '../store/internships.js'
 import { useRequest } from '../composables/useRequest.js'
 import { useAuth } from '../composables/useAuth.js'
-import { useOptions } from '../composables/useOptions.js'
 import { useFavoriteToggle } from '../composables/useFavoriteToggle.js'
 import DataState from '../components/DataState.vue'
 import StatusTag from '../components/StatusTag.vue'
@@ -15,7 +14,6 @@ import ApplyModal from '../components/ApplyModal.vue'
 const route = useRoute()
 const store = useInternshipsStore()
 const { isAuth, isStudent } = useAuth()
-const { formatLabel, formatSalary } = useOptions()
 const { toggle, pendingId } = useFavoriteToggle()
 
 const applyOpen = ref(false)
@@ -67,12 +65,12 @@ function onApplied() {
                 {{ internship.company.name }}
               </router-link>
             </div>
-            <StatusTag :status="internship.isExpired ? 'CLOSED' : 'OPEN'" />
+            <StatusTag :status="internship.status" :label="internship.statusLabel" />
           </div>
 
           <div class="mt-4 flex flex-wrap gap-2">
             <a-tag><EnvironmentOutlined /> {{ internship.city }}</a-tag>
-            <a-tag>{{ formatLabel(internship.format) }}</a-tag>
+            <a-tag>{{ internship.formatLabel }}</a-tag>
             <a-tag color="blue">{{ internship.field }}</a-tag>
           </div>
 
@@ -92,7 +90,7 @@ function onApplied() {
             class="text-xl font-semibold"
             :class="internship.paid ? 'text-green-700' : 'text-gray-600'"
           >
-            {{ formatSalary(internship) }}
+            {{ internship.salaryText }}
           </div>
           <a-descriptions :column="1" size="small" class="mt-4">
             <a-descriptions-item label="Deadline">{{ deadline }}</a-descriptions-item>

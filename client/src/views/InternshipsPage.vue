@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onActivated, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useInternshipsStore } from '../store/internships.js'
 import { useRequest } from '../composables/useRequest.js'
@@ -34,35 +34,20 @@ const { filters, activeCount, reset } = useQueryFilters({
 const search = computed(() => filters.search)
 const debouncedSearch = useDebounce(search, 400)
 
-const params = computed(() => {
-  const p = { page: filters.page, limit: PAGE_SIZE, sort: filters.sort }
-  if (debouncedSearch.value) p.search = debouncedSearch.value
-  for (const key of ['city', 'format', 'field']) if (filters[key]) p[key] = filters[key]
-  if (filters.paid !== '') p.paid = filters.paid
-  if (filters.onlyOpen) p.onlyOpen = true
-  return p
-})
+const params = computed(() => ({
+  search: debouncedSearch.value,
+  city: filters.city,
+  format: filters.format,
+  field: filters.field,
+  paid: filters.paid,
+  onlyOpen: filters.onlyOpen,
+  sort: filters.sort,
+  page: filters.page,
+  limit: PAGE_SIZE,
+}))
 
 const { loading, error, execute } = useRequest((p) => store.fetchList(p))
-const lastParams = ref('')
-
-function load(force = false) {
-  const key = JSON.stringify(params.value)
-  if (!force && key === lastParams.value) return
-  lastParams.value = key
-  execute(params.value)
-}
-
-watch(params, () => load(), { immediate: true })
-
-let firstActivation = true
-onActivated(() => {
-  if (firstActivation) {
-    firstActivation = false
-    return
-  }
-  load(true)
-})
+watch(params, (p) => execute(p), { immediate: true })
 
 function onFiltersUpdate(next) {
   Object.assign(filters, next)
@@ -94,7 +79,7 @@ const subtitle = computed(() => (loading.value ? 'Loading…' : `${store.total} 
         :empty="store.list.length === 0"
         empty-title="No internships match your filters"
         empty-description="Try removing some filters or searching for something else."
-        @retry="load(true)"
+        @retry="execute(params)"
       >
         <template #empty>
           <div class="rounded-xl bg-white py-12 text-center">

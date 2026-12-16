@@ -10,6 +10,7 @@ export const useOptionsStore = defineStore('options', {
     cities: [],
     sorts: [],
     statuses: [],
+    responseTemplates: { ACCEPTED: [], REJECTED: [] },
     loaded: false,
   }),
 

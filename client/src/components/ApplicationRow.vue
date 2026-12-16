@@ -49,7 +49,7 @@ const student = computed(() => props.application.student)
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <StatusTag :status="application.status" />
+        <StatusTag :status="application.status" :label="application.statusLabel" />
         <slot name="extra" />
 
         <ConfirmAction

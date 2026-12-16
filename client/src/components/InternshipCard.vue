@@ -3,15 +3,12 @@ import UserAvatar from './UserAvatar.vue'
 import { computed } from 'vue'
 import dayjs from 'dayjs'
 import StatusTag from './StatusTag.vue'
-import { useOptions } from '../composables/useOptions.js'
 
 const props = defineProps({
   internship: { type: Object, required: true },
   showFavorite: { type: Boolean, default: false },
 })
 const emit = defineEmits(['favorite', 'open'])
-
-const { formatLabel, formatSalary } = useOptions()
 
 const deadline = computed(() => dayjs(props.internship.deadline).format('D MMM YYYY'))
 </script>
@@ -51,12 +48,12 @@ const deadline = computed(() => dayjs(props.internship.deadline).format('D MMM Y
 
       <div class="flex flex-wrap gap-1">
         <a-tag>{{ internship.city }}</a-tag>
-        <a-tag>{{ formatLabel(internship.format) }}</a-tag>
+        <a-tag>{{ internship.formatLabel }}</a-tag>
         <a-tag color="blue">{{ internship.field }}</a-tag>
       </div>
 
       <div class="font-medium" :class="internship.paid ? 'text-green-700' : 'text-gray-500'">
-        {{ formatSalary(internship) }}
+        {{ internship.salaryText }}
       </div>
 
       <div class="mt-auto flex items-center justify-between text-sm text-gray-500">
@@ -66,7 +63,7 @@ const deadline = computed(() => dayjs(props.internship.deadline).format('D MMM Y
             >· {{ internship.daysLeft }}d left</span
           >
         </span>
-        <StatusTag :status="internship.isExpired ? 'CLOSED' : 'OPEN'" />
+        <StatusTag :status="internship.status" :label="internship.statusLabel" />
       </div>
 
       <div

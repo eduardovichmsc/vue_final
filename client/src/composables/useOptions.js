@@ -10,13 +10,7 @@ export function useOptions() {
   const CITIES = computed(() => store.cities)
   const SORTS = computed(() => store.sorts)
   const STATUSES = computed(() => store.statuses)
+  const RESPONSE_TEMPLATES = computed(() => store.responseTemplates)
 
-  const formatLabel = (value) => store.formats.find((f) => f.value === value)?.label ?? value
-  const statusLabel = (value) => store.statuses.find((s) => s.value === value)?.label ?? value
-  const formatSalary = (internship) =>
-    internship.paid && internship.salary
-      ? `${internship.salary.toLocaleString('ru-RU')} ₸ / month`
-      : 'Unpaid'
-
-  return { FORMATS, FIELDS, CITIES, SORTS, STATUSES, formatLabel, statusLabel, formatSalary }
+  return { FORMATS, FIELDS, CITIES, SORTS, STATUSES, RESPONSE_TEMPLATES }
 }

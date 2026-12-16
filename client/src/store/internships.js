@@ -7,7 +7,6 @@ export const useInternshipsStore = defineStore('internships', {
     total: 0,
     latest: [],
     current: null,
-    requestedId: null,
     mine: [],
     mineTotals: { total: 0, open: 0, applicants: 0 },
   }),
@@ -28,10 +27,8 @@ export const useInternshipsStore = defineStore('internships', {
 
     async fetchOne(id) {
       if (this.current?.id !== Number(id)) this.current = null
-      this.requestedId = Number(id)
-      const internship = await internshipsApi.getInternship(id)
-      if (this.requestedId === internship.id) this.current = internship
-      return internship
+      this.current = await internshipsApi.getInternship(id)
+      return this.current
     },
 
     async fetchMine() {
