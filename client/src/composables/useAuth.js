@@ -12,16 +12,10 @@ export function useAuth() {
   const isEmployer = computed(() => store.isEmployer)
   const isAdmin = computed(() => store.isAdmin)
 
-  function requireAuth(redirect = router.currentRoute.value.fullPath) {
-    if (store.isAuth) return true
-    router.push({ name: 'login', query: { redirect } })
-    return false
-  }
-
   function logout() {
     store.logout()
     router.push({ name: 'home' })
   }
 
-  return { user, isAuth, isStudent, isEmployer, isAdmin, requireAuth, logout }
+  return { user, isAuth, isStudent, isEmployer, isAdmin, logout }
 }

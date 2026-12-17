@@ -6,7 +6,7 @@ import { message } from 'ant-design-vue'
 import { useInternshipsStore } from '../store/internships.js'
 import { useRequest } from '../composables/useRequest.js'
 import { useAuth } from '../composables/useAuth.js'
-import { useFavoriteToggle } from '../composables/useFavoriteToggle.js'
+import { useShare } from '../composables/useShare.js'
 import DataState from '../components/DataState.vue'
 import StatusTag from '../components/StatusTag.vue'
 import ApplyModal from '../components/ApplyModal.vue'
@@ -14,7 +14,7 @@ import ApplyModal from '../components/ApplyModal.vue'
 const route = useRoute()
 const store = useInternshipsStore()
 const { isAuth, isStudent } = useAuth()
-const { toggle, pendingId } = useFavoriteToggle()
+const { copyLink } = useShare()
 
 const applyOpen = ref(false)
 const { loading, error, execute } = useRequest((id) => store.fetchOne(id))
@@ -112,11 +112,6 @@ function onApplied() {
                   {{ internship.applied ? 'Already applied' : 'Apply now' }}
                 </a-button>
               </a-tooltip>
-              <a-button block :loading="pendingId === internship.id" @click="toggle(internship)">
-                <StarFilled v-if="internship.favorite" class="text-amber-400" />
-                <StarOutlined v-else />
-                {{ internship.favorite ? 'In favorites' : 'Add to favorites' }}
-              </a-button>
               <router-link
                 v-if="internship.applied"
                 :to="{ name: 'student-applications' }"
@@ -150,6 +145,11 @@ function onApplied() {
               message="Only students can apply to internships."
               show-icon
             />
+
+            <a-button block @click="copyLink(route)">
+              <ShareAltOutlined />
+              Copy link
+            </a-button>
           </div>
         </div>
       </aside>

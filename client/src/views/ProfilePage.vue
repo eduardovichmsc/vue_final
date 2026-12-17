@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { useAuthStore } from '../store/auth.js'
 import { useRequest } from '../composables/useRequest.js'
@@ -11,7 +11,6 @@ import UserAvatar from '../components/UserAvatar.vue'
 const auth = useAuthStore()
 const { CITIES, FIELDS } = useOptions()
 const { required, url, max } = useFormRules()
-const formRef = ref()
 
 const form = reactive({
   fullName: '',
@@ -92,7 +91,7 @@ async function onSubmit() {
     <a-card :bordered="false" class="shadow-sm">
       <a-alert v-if="error" type="error" :message="error" show-icon class="mb-4" />
 
-      <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" @finish="onSubmit">
+      <a-form :model="form" :rules="rules" layout="vertical" @finish="onSubmit">
         <a-form-item label="Email">
           <a-input :value="auth.user?.email" disabled />
         </a-form-item>

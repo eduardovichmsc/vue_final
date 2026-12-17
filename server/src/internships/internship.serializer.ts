@@ -5,14 +5,13 @@ import { CLOSING_SOON_DAYS, FORMAT_LABELS, INTERNSHIP_STATUS_LABELS } from '../c
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Include clause that also loads the viewer's own application/favorite when the viewer is a student. */
+/** Include clause that also loads the viewer's own application when the viewer is a student. */
 export function internshipInclude(viewer?: AuthUser) {
   const studentId = viewer?.role === 'STUDENT' ? viewer.id : -1;
   return {
     company: { select: { id: true, name: true, city: true, industry: true, ownerId: true, owner: { select: { avatarUrl: true } } } },
     _count: { select: { applications: true } },
     applications: { where: { studentId }, select: { id: true } },
-    favorites: { where: { studentId }, select: { studentId: true } },
   } satisfies Prisma.InternshipInclude;
 }
 
@@ -30,7 +29,7 @@ export const salaryText = (paid: boolean, salary: number | null) =>
   paid && salary ? `${salary.toLocaleString('ru-RU')} ₸ / month` : 'Unpaid';
 
 export function toInternshipDto(internship: InternshipWithRelations, viewer?: AuthUser) {
-  const { _count, applications, favorites, requirements, companyId: _companyId, company, ...rest } = internship;
+  const { _count, applications, requirements, companyId: _companyId, company, ...rest } = internship;
   const { owner, ownerId, ...companyFields } = company;
   const expired = isExpired(internship.deadline);
   const left = daysLeft(internship.deadline);
@@ -55,7 +54,6 @@ export function toInternshipDto(internship: InternshipWithRelations, viewer?: Au
   return {
     ...dto,
     applied,
-    favorite: favorites.length > 0,
     canApply: applyBlockedReason === null,
     applyBlockedReason,
   };

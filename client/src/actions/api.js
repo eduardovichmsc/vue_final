@@ -23,10 +23,7 @@ api.interceptors.response.use(
           ? 'Server is not reachable. Please try again in a moment.'
           : 'Something went wrong')
 
-    const isAuthCall =
-      error.config?.url?.startsWith('/auth/login') ||
-      error.config?.url?.startsWith('/auth/register')
-    if (status === 401 && !isAuthCall) {
+    if (status === 401) {
       const auth = useAuthStore()
       if (auth.token) auth.logout()
       const current = router.currentRoute.value

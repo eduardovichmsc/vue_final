@@ -1,6 +1,7 @@
 export const ROLES = ['STUDENT', 'EMPLOYER', 'ADMIN'] as const;
 export type Role = (typeof ROLES)[number];
 export const REGISTER_ROLES = ['STUDENT', 'EMPLOYER'] as const;
+export const ROLE_LABELS: Record<Role, string> = { STUDENT: 'Students', EMPLOYER: 'Employers', ADMIN: 'Admins' };
 
 export const APPLICATION_STATUSES = ['PENDING', 'ACCEPTED', 'REJECTED'] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];

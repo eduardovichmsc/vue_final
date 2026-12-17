@@ -15,7 +15,7 @@ export class InternshipsController {
   constructor(private readonly internships: InternshipsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Catalog: search, filters, sort and pagination. With a student token also returns applied / favorite / canApply' })
+  @ApiOperation({ summary: 'Catalog: search, filters, sort and pagination. With a student token also returns applied / canApply' })
   @UseGuards(OptionalJwtGuard)
   list(@Query() query: QueryInternshipsDto, @CurrentUser() user?: AuthUser) {
     return this.internships.list(query, user);

@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, watch } from 'vue'
 import dayjs from 'dayjs'
 import { useFormRules } from '../composables/useFormRules.js'
 import { useOptions } from '../composables/useOptions.js'
@@ -13,7 +13,6 @@ const emit = defineEmits(['submit', 'cancel'])
 
 const { required, min, max } = useFormRules()
 const { FORMATS, FIELDS, CITIES } = useOptions()
-const formRef = ref()
 
 const empty = () => ({
   title: '',
@@ -92,7 +91,7 @@ function onFinish() {
 </script>
 
 <template>
-  <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" @finish="onFinish">
+  <a-form :model="form" :rules="rules" layout="vertical" @finish="onFinish">
     <a-form-item label="Title" name="title">
       <a-input v-model:value="form.title" placeholder="Frontend Developer Intern" />
     </a-form-item>

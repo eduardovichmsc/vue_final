@@ -19,7 +19,6 @@ model User {
   studentProfile StudentProfile?
   company        Company?
   applications   Application[]
-  favorites      Favorite[]
   notifications  Notification[]
 }
 
@@ -53,7 +52,7 @@ model Internship {
   id           Int           @id @default(autoincrement())
   title        String
   description  String
-  requirements String        // one per line
+  requirements String // one per line
   city         String
   format       String
   field        String
@@ -64,7 +63,6 @@ model Internship {
   companyId    Int
   company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
   applications Application[]
-  favorites    Favorite[]
 }
 
 // status: PENDING | ACCEPTED | REJECTED
@@ -81,16 +79,6 @@ model Application {
   createdAt    DateTime   @default(now())
 
   @@unique([internshipId, studentId])
-}
-
-model Favorite {
-  studentId    Int
-  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  internshipId Int
-  internship   Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
-  createdAt    DateTime   @default(now())
-
-  @@id([studentId, internshipId])
 }
 
 model Notification {

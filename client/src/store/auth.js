@@ -2,13 +2,11 @@ import { defineStore } from 'pinia'
 import * as authApi from '../actions/auth.js'
 import { useInternshipsStore } from './internships.js'
 import { useApplicationsStore } from './applications.js'
-import { useFavoritesStore } from './favorites.js'
 import { useNotificationsStore } from './notifications.js'
 
 function resetUserData() {
   useInternshipsStore().$reset()
   useApplicationsStore().$reset()
-  useFavoritesStore().$reset()
   const notifications = useNotificationsStore()
   notifications.stopPolling()
   notifications.$reset()

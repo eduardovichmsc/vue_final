@@ -1,7 +1,7 @@
 import request from 'supertest';
 import { createTestApp, loginAs, TestContext } from './utils.js';
 
-describe('applications and favorites', () => {
+describe('applications', () => {
   let ctx: TestContext;
   let fresh: string; // aruzhan@demo.kz has no applications in the seed
   let student: string;
@@ -82,19 +82,5 @@ describe('applications and favorites', () => {
     await http().delete(`/api/applications/${pending.id}`).set(bearer(fresh)).expect(403);
     await http().delete(`/api/applications/${pending.id}`).set(bearer(student)).expect(200);
     await http().delete(`/api/applications/${pending.id}`).set(bearer(student)).expect(404);
-  });
-
-  it('favorites are idempotent and removable', async () => {
-    await http().post(`/api/favorites/${qaId}`).set(bearer(fresh)).expect(201);
-    await http().post(`/api/favorites/${qaId}`).set(bearer(fresh)).expect(201);
-    const list = await http().get('/api/favorites').set(bearer(fresh)).expect(200);
-    expect(list.body).toHaveLength(1);
-    expect(list.body[0].id).toBe(qaId);
-    expect(list.body[0].favorite).toBe(true);
-    await http().delete(`/api/favorites/${qaId}`).set(bearer(fresh)).expect(200);
-    const after = await http().get('/api/favorites').set(bearer(fresh)).expect(200);
-    expect(after.body).toHaveLength(0);
-    await http().post('/api/favorites/99999').set(bearer(fresh)).expect(404);
-    await http().get('/api/favorites').set(bearer(employer)).expect(403);
   });
 });

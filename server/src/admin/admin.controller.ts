@@ -1,7 +1,8 @@
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { BadRequestException, Controller, Delete, Get, HttpCode, NotFoundException, Param, ParseIntPipe, Query } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
-import { ROLES, type Role } from '../common/constants.js';
+import { ROLE_LABELS, ROLES, type Role } from '../common/constants.js';
+import { toFilters } from '../common/list.js';
 import { QueryUsersDto } from './dto/query-users.dto.js';
 import type { AuthUser } from '../auth/auth-user.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
@@ -18,7 +19,7 @@ export class AdminController {
   @Get('users')
   @ApiOperation({ summary: 'Users with activity counters; filter by role, search by name or email, paginated (admin). A page past the end returns the last page.' })
   async users(@Query() query: QueryUsersDto) {
-    const search = query.search?.trim();
+    const { search } = query;
     const base: Prisma.UserWhereInput = search
       ? { OR: [{ fullName: { contains: search } }, { email: { contains: search.toLowerCase() } }] }
       : {};
@@ -55,6 +56,7 @@ export class AdminController {
       page,
       limit: query.limit,
       counts,
+      filters: toFilters(counts, ROLE_LABELS),
     };
   }
 
@@ -65,7 +67,7 @@ export class AdminController {
     if (id === me.id) throw new BadRequestException('You cannot delete your own account');
     const exists = await this.prisma.user.count({ where: { id } });
     if (!exists) throw new NotFoundException('User not found');
-    // company, internships, applications and favorites go with it (ON DELETE CASCADE)
+    // company, internships, and applications go with it (ON DELETE CASCADE)
     await this.prisma.user.delete({ where: { id } });
   }
 }

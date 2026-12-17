@@ -53,12 +53,6 @@ const routes = [
     meta: { title: 'My applications', requiresAuth: true, roles: ['STUDENT'] },
   },
   {
-    path: '/student/favorites',
-    name: 'student-favorites',
-    component: () => import('../views/StudentFavoritesPage.vue'),
-    meta: { title: 'Favorites', requiresAuth: true, roles: ['STUDENT'] },
-  },
-  {
     path: '/employer/internships',
     name: 'employer-internships',
     component: () => import('../views/EmployerInternshipsPage.vue'),
@@ -113,13 +107,8 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
 
   if (auth.token && !auth.user) {
-    try {
-      await auth.fetchMe()
-    } catch (e) {
-      if (e.status === 401) auth.logout()
-    }
+    await auth.fetchMe()
   }
-
   if (to.meta.requiresAuth && !auth.isAuth) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }

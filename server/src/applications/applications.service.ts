@@ -2,8 +2,8 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { AuthUser } from '../auth/auth-user.js';
-import { APPLICATION_STATUSES, type ApplicationStatus } from '../common/constants.js';
-import { isUniqueViolation } from '../common/list.js';
+import { APPLICATION_STATUSES, STATUS_LABELS, type ApplicationStatus } from '../common/constants.js';
+import { isUniqueViolation, toFilters } from '../common/list.js';
 import { isExpired } from '../internships/internship.serializer.js';
 import { InternshipsService } from '../internships/internships.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -47,32 +47,32 @@ export class ApplicationsService {
 
   async mine(user: AuthUser, status?: ApplicationStatus) {
     const where = { studentId: user.id };
-    const [apps, counts] = await Promise.all([
+    const [apps, summary] = await Promise.all([
       this.prisma.application.findMany({
         where: { ...where, ...(status ? { status } : {}) },
         include: applicationInclude(user),
         orderBy: { createdAt: 'desc' },
       }),
-      this.counts(where),
+      this.summary(where),
     ]);
-    return { items: apps.map((a) => toApplicationDto(a, user)), counts };
+    return { items: apps.map((a) => toApplicationDto(a, user)), ...summary };
   }
 
   async forInternship(user: AuthUser, internshipId: number, status?: ApplicationStatus) {
     const internship = await this.internships.assertOwner(user, internshipId);
     const where = { internshipId };
-    const [apps, counts] = await Promise.all([
+    const [apps, summary] = await Promise.all([
       this.prisma.application.findMany({
         where: { ...where, ...(status ? { status } : {}) },
         include: applicationInclude(user),
         orderBy: { createdAt: 'desc' },
       }),
-      this.counts(where),
+      this.summary(where),
     ]);
     return {
       internship: { id: internship.id, title: internship.title },
       items: apps.map((a) => toApplicationDto(a, user)),
-      counts,
+      ...summary,
     };
   }
 
@@ -98,7 +98,7 @@ export class ApplicationsService {
     return toApplicationDto(updated, user);
   }
 
-  /** Returns the student's new status counts so the client does not recount */
+  /** Returns the student's new status counts and filters so the client does not recount */
   async withdraw(user: AuthUser, id: number) {
     const app = await this.prisma.application.findUnique({
       where: { id },
@@ -116,7 +116,13 @@ export class ApplicationsService {
         tx,
       );
     });
-    return { counts: await this.counts({ studentId: user.id }) };
+    return this.summary({ studentId: user.id });
+  }
+
+  /** Counts per status plus ready filter options ("Accepted (2)") for the client */
+  private async summary(where: Prisma.ApplicationWhereInput) {
+    const counts = await this.counts(where);
+    return { counts, filters: toFilters(counts, STATUS_LABELS) };
   }
 
   private async counts(where: Prisma.ApplicationWhereInput): Promise<StatusCounts> {

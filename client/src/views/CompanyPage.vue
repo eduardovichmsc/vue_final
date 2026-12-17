@@ -2,8 +2,6 @@
 import { watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRequest } from '../composables/useRequest.js'
-import { useAuth } from '../composables/useAuth.js'
-import { useFavoriteToggle } from '../composables/useFavoriteToggle.js'
 import { getCompany } from '../actions/companies.js'
 import DataState from '../components/DataState.vue'
 import PageHeader from '../components/PageHeader.vue'
@@ -12,10 +10,7 @@ import InternshipCard from '../components/InternshipCard.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { isStudent } = useAuth()
 const { data: company, loading, error, execute } = useRequest(getCompany)
-
-const { toggle: toggleFavorite } = useFavoriteToggle()
 
 watch(
   () => route.params.id,
@@ -24,15 +19,6 @@ watch(
   },
   { immediate: true },
 )
-
-async function toggle(internship) {
-  const updated = await toggleFavorite(internship)
-  if (!updated) return
-  company.value = {
-    ...company.value,
-    internships: company.value.internships.map((i) => (i.id === updated.id ? updated : i)),
-  }
-}
 </script>
 
 <template>
@@ -70,9 +56,7 @@ async function toggle(internship) {
             v-for="item in company.internships"
             :key="item.id"
             :internship="item"
-            :show-favorite="isStudent"
             @open="router.push({ name: 'internship', params: { id: $event } })"
-            @favorite="toggle"
           />
         </div>
       </DataState>

@@ -20,11 +20,6 @@ const links = computed(() => {
       label: 'My applications',
       name: 'student-applications',
     })
-    items.push({
-      to: { name: 'student-favorites' },
-      label: 'Favorites',
-      name: 'student-favorites',
-    })
   }
   if (isEmployer.value) {
     items.push({

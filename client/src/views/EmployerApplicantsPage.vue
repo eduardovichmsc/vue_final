@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useApplicationsStore } from '../store/applications.js'
 import { useRequest } from '../composables/useRequest.js'
-import { useOptions } from '../composables/useOptions.js'
 import PageHeader from '../components/PageHeader.vue'
 import DataState from '../components/DataState.vue'
 import ApplicationRow from '../components/ApplicationRow.vue'
@@ -13,7 +12,6 @@ import DecisionModal from '../components/DecisionModal.vue'
 const route = useRoute()
 const router = useRouter()
 const applications = useApplicationsStore()
-const { STATUSES } = useOptions()
 const statusFilter = ref('ALL')
 
 const { data, loading, error, execute } = useRequest(async () => {
@@ -38,13 +36,6 @@ watch(
 )
 
 const counts = computed(() => applications.forInternshipCounts)
-const filterOptions = computed(() => [
-  { value: 'ALL', label: `All (${counts.value.ALL})` },
-  ...STATUSES.value.map((s) => ({
-    value: s.value,
-    label: `${s.label} (${counts.value[s.value]})`,
-  })),
-])
 
 const decision = ref({ open: false, application: null, status: 'ACCEPTED' })
 function changeStatus({ id, status }) {
@@ -82,7 +73,11 @@ function onDecided(updated) {
       empty-description="Students who apply will appear here."
       @retry="execute"
     >
-      <a-segmented v-model:value="statusFilter" :options="filterOptions" class="mb-4" />
+      <a-segmented
+        v-model:value="statusFilter"
+        :options="applications.forInternshipFilters"
+        class="mb-4"
+      />
 
       <a-spin :spinning="loading">
         <div class="flex flex-col gap-3">

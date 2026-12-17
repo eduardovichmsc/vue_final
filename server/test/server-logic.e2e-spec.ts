@@ -97,16 +97,6 @@ describe('logic owned by the server', () => {
     });
   });
 
-  describe('favorites return the updated internship', () => {
-    it('POST and DELETE answer with the internship and its favorite flag', async () => {
-      const added = await http().post(`/api/favorites/${qaId}`).set(bearer(student)).expect(201);
-      expect(added.body).toMatchObject({ id: qaId, favorite: true, title: 'QA Engineer Intern' });
-      const removed = await http().delete(`/api/favorites/${qaId}`).set(bearer(student)).expect(200);
-      expect(removed.body).toMatchObject({ id: qaId, favorite: false });
-      await http().delete('/api/favorites/99999').set(bearer(student)).expect(404);
-    });
-  });
-
   describe('admin users: filter, search, pagination on the server', () => {
     it('filters by role and returns counts per role', async () => {
       const res = await http().get('/api/admin/users?role=EMPLOYER').set(bearer(admin)).expect(200);

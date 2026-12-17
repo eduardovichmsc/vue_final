@@ -1,26 +1,16 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { useApplicationsStore } from '../store/applications.js'
 import { useRequest } from '../composables/useRequest.js'
-import { useOptions } from '../composables/useOptions.js'
 import PageHeader from '../components/PageHeader.vue'
 import DataState from '../components/DataState.vue'
 import ApplicationRow from '../components/ApplicationRow.vue'
 
 const store = useApplicationsStore()
-const { STATUSES } = useOptions()
 const statusFilter = ref('ALL')
 const { data, loading, error, execute } = useRequest(() => store.fetchMine(statusFilter.value))
 watch(statusFilter, () => execute(), { immediate: true })
-
-const filterOptions = computed(() => [
-  { value: 'ALL', label: `All (${store.counts.ALL})` },
-  ...STATUSES.value.map((s) => ({
-    value: s.value,
-    label: `${s.label} (${store.counts[s.value]})`,
-  })),
-])
 
 const withdrawingId = ref(null)
 async function withdraw(id) {
@@ -81,7 +71,7 @@ async function withdraw(id) {
         </div>
       </div>
 
-      <a-segmented v-model:value="statusFilter" :options="filterOptions" class="mb-4" />
+      <a-segmented v-model:value="statusFilter" :options="store.filters" class="mb-4" />
 
       <a-spin :spinning="loading">
         <div class="flex flex-col gap-3">

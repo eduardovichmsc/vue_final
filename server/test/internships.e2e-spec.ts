@@ -97,13 +97,12 @@ describe('internships', () => {
       expect(res.body.canApply).toBe(false);
       expect(res.body.applyBlockedReason).toBe('Already applied');
 
-      const fav = await ctx.prisma.internship.findFirstOrThrow({
+      const other = await ctx.prisma.internship.findFirstOrThrow({
         where: { title: 'Backend Developer Intern (Node.js)' },
       });
-      const favRes = await http().get(`/api/internships/${fav.id}`).set(bearer(studentToken)).expect(200);
-      expect(favRes.body.favorite).toBe(true);
-      expect(favRes.body.canApply).toBe(true);
-      expect(favRes.body.applyBlockedReason).toBeNull();
+      const otherRes = await http().get(`/api/internships/${other.id}`).set(bearer(studentToken)).expect(200);
+      expect(otherRes.body.canApply).toBe(true);
+      expect(otherRes.body.applyBlockedReason).toBeNull();
     });
 
     it('blocks expired internships', async () => {

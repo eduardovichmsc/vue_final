@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import dayjs from 'dayjs'
 import { message } from 'ant-design-vue'
 import { useAuthStore } from '../store/auth.js'
@@ -25,16 +25,9 @@ const users = useRequest(() =>
   getUsers({
     page: userPage.page.value,
     limit: userPage.limit.value,
-    ...(roleFilter.value !== 'ALL' ? { role: roleFilter.value } : {}),
-    ...(debouncedSearch.value.trim() ? { search: debouncedSearch.value.trim() } : {}),
+    role: roleFilter.value,
+    search: debouncedSearch.value,
   }),
-)
-const ROLE_LABELS = { ALL: 'All', STUDENT: 'Students', EMPLOYER: 'Employers', ADMIN: 'Admins' }
-const roleOptions = computed(() =>
-  Object.entries(ROLE_LABELS).map(([value, label]) => ({
-    value,
-    label: `${label} (${users.data.value?.counts[value] ?? 0})`,
-  })),
 )
 async function loadUsers() {
   const res = await users.execute()
@@ -110,7 +103,7 @@ onMounted(() => {
           @retry="users.execute()"
         >
           <div class="mb-4 flex flex-wrap items-center gap-3">
-            <a-segmented v-model:value="roleFilter" :options="roleOptions" />
+            <a-segmented v-model:value="roleFilter" :options="users.data.value?.filters ?? []" />
             <a-input-search
               v-model:value="userSearch"
               placeholder="Search by name or email"

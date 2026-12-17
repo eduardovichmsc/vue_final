@@ -3,14 +3,17 @@ import UserAvatar from './UserAvatar.vue'
 import { computed } from 'vue'
 import dayjs from 'dayjs'
 import StatusTag from './StatusTag.vue'
+import { useShare } from '../composables/useShare.js'
 
 const props = defineProps({
   internship: { type: Object, required: true },
-  showFavorite: { type: Boolean, default: false },
 })
-const emit = defineEmits(['favorite', 'open'])
+const emit = defineEmits(['open'])
+const { copyLink } = useShare()
 
 const deadline = computed(() => dayjs(props.internship.deadline).format('D MMM YYYY'))
+
+const share = () => copyLink({ name: 'internship', params: { id: props.internship.id } })
 </script>
 
 <template>
@@ -34,15 +37,8 @@ const deadline = computed(() => dayjs(props.internship.deadline).format('D MMM Y
             {{ internship.company.name }}
           </router-link>
         </div>
-        <a-button
-          v-if="showFavorite"
-          type="text"
-          shape="circle"
-          :aria-label="internship.favorite ? 'Remove from favorites' : 'Add to favorites'"
-          @click.stop="emit('favorite', internship)"
-        >
-          <StarFilled v-if="internship.favorite" class="text-amber-400" />
-          <StarOutlined v-else />
+        <a-button type="text" shape="circle" aria-label="Copy link" @click.stop="share">
+          <ShareAltOutlined />
         </a-button>
       </div>
 

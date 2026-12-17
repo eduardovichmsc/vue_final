@@ -154,7 +154,6 @@ const describe = (title: string, company: string) =>
 /** Wipes every table and fills the database with demo data. Idempotent. */
 export async function seedDatabase(prisma: PrismaClient) {
   await prisma.notification.deleteMany();
-  await prisma.favorite.deleteMany();
   await prisma.application.deleteMany();
   await prisma.internship.deleteMany();
   await prisma.company.deleteMany();
@@ -278,11 +277,4 @@ export async function seedDatabase(prisma: PrismaClient) {
       });
     }
   }
-
-  await prisma.favorite.createMany({
-    data: [
-      { studentId: studentUsers[0].id, internshipId: created[1].id },
-      { studentId: studentUsers[0].id, internshipId: created[6].id },
-    ],
-  });
 }

@@ -5,8 +5,6 @@ import { useInternshipsStore } from '../store/internships.js'
 import { useRequest } from '../composables/useRequest.js'
 import { useQueryFilters } from '../composables/useQueryFilters.js'
 import { useDebounce } from '../composables/useDebounce.js'
-import { useAuth } from '../composables/useAuth.js'
-import { useFavoriteToggle } from '../composables/useFavoriteToggle.js'
 import PageHeader from '../components/PageHeader.vue'
 import FilterPanel from '../components/FilterPanel.vue'
 import DataState from '../components/DataState.vue'
@@ -17,8 +15,6 @@ defineOptions({ name: 'InternshipsPage' })
 const PAGE_SIZE = 9
 const router = useRouter()
 const store = useInternshipsStore()
-const { isStudent } = useAuth()
-const { toggle } = useFavoriteToggle()
 
 const { filters, activeCount, reset } = useQueryFilters({
   search: '',
@@ -94,11 +90,9 @@ const subtitle = computed(() => (loading.value ? 'Loading…' : `${store.total} 
             <InternshipCard
               v-for="item in store.list"
               :key="item.id"
-              v-memo="[item, isStudent]"
+              v-memo="[item]"
               :internship="item"
-              :show-favorite="isStudent"
               @open="router.push({ name: 'internship', params: { id: $event } })"
-              @favorite="toggle"
             />
           </div>
         </a-spin>
